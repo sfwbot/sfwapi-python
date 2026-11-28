@@ -1,0 +1,49 @@
+name: Publish
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: 'Build and check distributions without publishing', required: false, default: false, type: boolean }
+permissions: { contents: read }
+concurrency: { group: publish-pypi, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.c.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: c
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
+          if curl -fsS -o /dev/null "https://pypi.org/pypi/sfwapi/$v/json" 2>/dev/null; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "sfwapi $v is already on PyPI."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+  publish:
+    needs: check
+    if: needs.check.outputs.publish == 'true' || inputs.dry_run == true
+    runs-on: ubuntu-latest
+    environment: publish
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.12' }
+      - run: |
+          set -euo pipefail
+          pip install -q build twine pytest
+          pip install -q -e .
+          python -m pytest -q tests
+          python -m build -q
+          twine check --strict dist/*
+      - name: Publish sfwapi to PyPI (OIDC)
+        if: inputs.dry_run != true
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

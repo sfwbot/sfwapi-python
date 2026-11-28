@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sfwapi"
+version = "0.1.1"
+description = "Official Python client for the SFW API: NSFW and nudity detection for images, GIFs and videos with four content levels"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "SFW API", email = "support@sfwapi.dev" }]
+dependencies = ["httpx>=0.27"]
+keywords = [
+  "sfwapi",
+  "nudity detection",
+  "nsfw",
+  "nsfw detection",
+  "nsfw api",
+  "content moderation",
+  "image moderation",
+  "video moderation",
+  "gif moderation",
+  "adult content",
+  "ugc moderation",
+  "async",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: AsyncIO",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Multimedia :: Graphics",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Source = "https://github.com/sfwbot/sfwapi-python"
+Issues = "https://github.com/sfwbot/sfwapi-python/issues"
+Homepage = "https://sfwapi.dev"
+Documentation = "https://sfwapi.dev/docs/sdks/python"
+"API Reference" = "https://api.sfwapi.dev/reference"
+Playground = "https://api.sfwapi.dev/playground"
+Changelog = "https://sfwapi.dev/changelog"
+
+[tool.hatch.build.targets.sdist]
+include = ["sfwapi", "tests", "README.md"]
